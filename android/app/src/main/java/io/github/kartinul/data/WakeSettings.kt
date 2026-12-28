@@ -20,6 +20,7 @@ data class WakeSettings(
     val sleepCutoff: String = "00:00",
     val phoneSleep: Boolean = false, // also count the phone's screen-off as bedtime (needs usage access)
     val autoTune: Boolean = false, // let morning ratings move feelGoodAfter
+    val smartWake: Boolean = true, // off = a plain alarm right at wakeTime, no sleep events or cycle math
 )
 
 data class SleepEvent(val id: String, val sleepTime: Long)
@@ -35,6 +36,7 @@ private fun DocumentSnapshot.toWakeSettings() = WakeSettings().let { defaults ->
         sleepCutoff = getString("sleepCutoff") ?: defaults.sleepCutoff,
         phoneSleep = getBoolean("phoneSleep") ?: defaults.phoneSleep,
         autoTune = getBoolean("autoTune") ?: defaults.autoTune,
+        smartWake = getBoolean("smartWake") ?: defaults.smartWake,
     )
 }
 

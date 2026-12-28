@@ -76,7 +76,7 @@ fun ClockScreen(
     // same rule as sync(), without the already-dismissed check
     val previewRing = preview?.let { (bed, wake) ->
         val wakeAt = nextWake(settings.copy(wakeTime = wake)).timeInMillis
-        val sleep = latestSleep?.sleepTime?.takeIf { it in cutoffBefore(wakeAt, bed)..wakeAt }
+        val sleep = latestSleep?.sleepTime?.takeIf { settings.smartWake && it in cutoffBefore(wakeAt, bed)..wakeAt }
         ringTime(wakeAt, sleep, loadCalcPrefs(context))
     }
     // a pending snooze rings before the next regular alarm, so it takes the top spot
@@ -99,6 +99,7 @@ fun ClockScreen(
             when {
                 snoozedUntil != null -> "snoozed · " + timeUntil(snoozedUntil - now)
                 next != null && skipped -> "skipped · " + timeUntil(next - now)
+                next != null && !settings.smartWake -> "plain alarm · " + timeUntil(next - now)
                 next != null -> timeUntil(next - now)
                 else -> "off"
             },

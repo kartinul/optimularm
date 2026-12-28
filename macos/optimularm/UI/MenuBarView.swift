@@ -53,7 +53,7 @@ private struct AlarmPanel: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Wake up by")
+                    Text(settings.smartWake ? "Wake up by" : "Alarm at")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(timeDate(settings.wakeTime), style: .time)
@@ -72,14 +72,27 @@ private struct AlarmPanel: View {
                     QuarterStepper(time: settings.wakeTime) { time in state.update { $0.wakeTime = time } }
                 }
                 Divider()
-                Row(icon: "bed.double", title: "Bedtime") {
-                    QuarterStepper(time: settings.sleepCutoff) { time in state.update { $0.sleepCutoff = time } }
+                Row(icon: "sparkles", title: "Smart wake") {
+                    Toggle("Smart wake", isOn: Binding(get: { settings.smartWake }, set: { on in state.update { $0.smartWake = on } }))
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                        .labelsHidden()
                 }
+                .help("Ring at the end of a sleep cycle, up to a cycle early. Off: a plain alarm at the wake time.")
                 Divider()
-                Row(icon: "moon.zzz", title: "Last sleep") {
-                    Text(state.lastSleep?.formatted(.relative(presentation: .named)) ?? "—")
-                        .foregroundStyle(.secondary)
+                // these only matter for smart wake: dimmed rather than hidden so the panel keeps its size
+                Group {
+                    Row(icon: "bed.double", title: "Bedtime") {
+                        QuarterStepper(time: settings.sleepCutoff) { time in state.update { $0.sleepCutoff = time } }
+                    }
+                    Divider()
+                    Row(icon: "moon.zzz", title: "Last sleep") {
+                        Text(state.lastSleep?.formatted(.relative(presentation: .named)) ?? "—")
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .disabled(!settings.smartWake)
+                .opacity(settings.smartWake ? 1 : 0.4)
                 Divider()
                 Row(icon: "bell", title: "Phone rings") {
                     Text(state.pairing.ringAt.map { $0.formatted(.dateTime.weekday().hour().minute()) } ?? "—")

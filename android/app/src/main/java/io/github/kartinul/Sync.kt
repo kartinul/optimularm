@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit
 
 const val TAG = "optimularm"
 
-/** Reads settings and the latest sleep event, then (re)sets the alarm and the wake − 90 check. */
+/** Reads settings and the latest sleep event, then (re)sets the alarm and the wake − 90 check. With smart wake off it just rings at the wake time. */
 suspend fun sync(context: Context) {
     val id = pairId
     val settings = id?.let { fetchWakeSettings(it) }
@@ -52,7 +52,7 @@ suspend fun sync(context: Context) {
     val upcoming = nextWake(settings, from)
     val wake = (if (upcoming.timeInMillis == skippedWake(context)) nextWake(settings, upcoming) else upcoming).timeInMillis
     val cutoff = cutoffBefore(wake, settings.sleepCutoff)
-    val macSleep = try {
+    val macSleep = if (!settings.smartWake) null else try {
         fetchLatestSleep(id, cutoff, Source.SERVER)
     } catch (e: FirebaseFirestoreException) {
         // Doze often cuts the network at the wake − 90 check: use the cache now, sync again once online
@@ -61,7 +61,7 @@ suspend fun sync(context: Context) {
         fetchLatestSleep(id, cutoff, Source.CACHE)
     }
     // whichever device was put down last says when you actually went to bed
-    val phone = if (settings.phoneSleep) phoneSleep(context, cutoff) else null
+    val phone = if (settings.smartWake && settings.phoneSleep) phoneSleep(context, cutoff) else null
     val sleep = listOfNotNull(macSleep?.sleepTime, phone).maxOrNull()?.takeIf { it < wake }
     val calc = loadCalcPrefs(context).let { calc ->
         val tuned = if (settings.autoTune) tunedFeelGoodAfter(loadNights(context), calc.feelGoodAfter) else calc.feelGoodAfter
@@ -70,7 +70,7 @@ suspend fun sync(context: Context) {
     val ring = ringTime(wake, sleep, calc)
     if (ringAt(context) != ring) reportRingAt(id, ring)
     scheduleAlarm(context, ring, wake, sleep, macSleep?.id?.takeIf { sleep == macSleep.sleepTime })
-    if (now < checkTime(wake, calc)) scheduleCheck(context, checkTime(wake, calc)) else cancelCheck(context)
+    if (settings.smartWake && now < checkTime(wake, calc)) scheduleCheck(context, checkTime(wake, calc)) else cancelCheck(context)
     Log.i(TAG, "sync: wake=${Date(wake)} sleep=${sleep?.let(::Date)} ring=${Date(ring)}")
 }
 

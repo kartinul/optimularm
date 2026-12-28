@@ -13,6 +13,8 @@ struct WakeSettings: Equatable {
     var phoneSleep = false
     /** Morning ratings tune the phone's "wake after cycle end". */
     var autoTune = false
+    /** Off = a plain alarm right at wakeTime; the phone ignores sleep events and skips the cycle math. */
+    var smartWake = true
 }
 
 extension WakeSettings {
@@ -23,12 +25,13 @@ extension WakeSettings {
         sleepCutoff = fields["sleepCutoff"] as? String ?? defaults.sleepCutoff
         phoneSleep = fields["phoneSleep"] as? Bool ?? defaults.phoneSleep
         autoTune = fields["autoTune"] as? Bool ?? defaults.autoTune
+        smartWake = fields["smartWake"] as? Bool ?? defaults.smartWake
     }
 
     var fields: Fields {
         [
             "wakeTime": wakeTime, "alarmOn": alarmOn, "sleepCutoff": sleepCutoff,
-            "phoneSleep": phoneSleep, "autoTune": autoTune, "lastUpdated": Date(),
+            "phoneSleep": phoneSleep, "autoTune": autoTune, "smartWake": smartWake, "lastUpdated": Date(),
         ]
     }
 }

@@ -44,7 +44,15 @@ fun SettingsScreen(
     Column(modifier.verticalScroll(rememberScrollState())) {
         SectionTitle("Alarm")
         if (settings != null) {
-            PhoneSleepSwitch(settings, usageAccess = permissions.any { it.name == USAGE_ACCESS && it.granted })
+            ListItem(
+                headlineContent = { Text("Smart wake") },
+                supportingContent = {
+                    Text(if (settings.smartWake) "Rings at the end of a sleep cycle, up to a cycle early" else "Off: a plain alarm right at your wake time")
+                },
+                trailingContent = { Switch(checked = settings.smartWake, onCheckedChange = { saveWakeSettings("smartWake" to it) }) },
+                modifier = Modifier.clickable { saveWakeSettings("smartWake" to !settings.smartWake) },
+            )
+            if (settings.smartWake) PhoneSleepSwitch(settings, usageAccess = permissions.any { it.name == USAGE_ACCESS && it.granted })
         }
         AlarmSettings()
         // wallpaper colors need Android 12+; older phones always get the app palette

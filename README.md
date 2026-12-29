@@ -32,3 +32,7 @@ use.
 
 ### Menu icon (right click to quick toggle alarm)
 <img width="44" height="39" alt="image" src="https://github.com/user-attachments/assets/229f0bd3-8137-40a5-b90c-3b8ab84ca579" />
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setting up the Android and macOS apps and Firebase.
